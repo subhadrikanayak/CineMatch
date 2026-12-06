@@ -15,14 +15,14 @@ const LANGUAGES = [
   { code: 'kn', name: 'Kannada' },
 ]
 
-
+// Hand-picked films for the first row (lowercase; first matching spelling wins).
 const FEATURED = [
   ['meiyazhagan'],
   ['maharshi'],
   ['hi nanna'],
   ['12th fail'],
-  ['baththa'],     
-  ['irumudi'],    
+  ['baththa'],
+  ['irumudi'],
 ]
 
 function Section({ title, subtitle, children, more }) {
@@ -81,21 +81,25 @@ export default function Home() {
     return () => { cancelled = true }
   }, [])
 
-  // Featured row: look each film up by title. Only a real title match is accepted.
+  // Featured row: look each film up by title, retrying while the backend wakes up.
   useEffect(() => {
     let cancelled = false
-    Promise.all(
-      FEATURED.map(async (aliases) => {
+    const find = async (aliases) => {
+      for (let attempt = 0; attempt < 3; attempt++) {
         for (const name of aliases) {
           try {
             const d = await listMovies({ q: name, page_size: 10 })
             const hit = d.items.find((m) => m.title.toLowerCase().includes(name))
             if (hit) return hit
-          } catch (e) { /* try the next spelling */ }
+          } catch (e) { /* retry */ }
         }
-        return null
-      }),
-    ).then((list) => !cancelled && setFeatured(list.filter(Boolean)))
+        await new Promise((r) => setTimeout(r, 4000))
+      }
+      return null
+    }
+    Promise.all(FEATURED.map(find)).then((list) => {
+      if (!cancelled) setFeatured(list.filter(Boolean))
+    })
     return () => { cancelled = true }
   }, [])
 
