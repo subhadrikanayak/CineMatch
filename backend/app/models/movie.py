@@ -29,7 +29,7 @@ class Movie(Base):
     __table_args__ = (
         Index("ix_movies_lang_year", "original_language_id", "release_year"),
         Index("ix_movies_imdb_rating", "imdb_rating"),
-        Index("ft_movies_title_keywords", "title", "keywords_text", mysql_prefix="FULLTEXT"),
+        
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)

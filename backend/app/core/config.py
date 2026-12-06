@@ -10,6 +10,7 @@ class Settings(BaseSettings):
     MYSQL_HOST: str = "localhost"
     MYSQL_PORT: int = 3306
     MYSQL_DATABASE: str
+    MYSQL_SSL: bool = False
 
     JWT_SECRET_KEY: str
     JWT_ALGORITHM: str = "HS256"
